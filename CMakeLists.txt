@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.22)
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "")
+project(UrbanChordsPro VERSION 0.2.0)
+set(CMAKE_CXX_STANDARD 17)
+include(FetchContent)
+FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4)
+FetchContent_MakeAvailable(JUCE)
+set(FORMATS VST3 Standalone)
+if(APPLE)
+  list(APPEND FORMATS AU)
+endif()
+juce_add_plugin(UrbanChordsPro
+  PRODUCT_NAME "Urban Chords Pro" COMPANY_NAME "UrbanAudio"
+  PLUGIN_MANUFACTURER_CODE Urba PLUGIN_CODE Uchp
+  FORMATS ${FORMATS} IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT TRUE)
+target_sources(UrbanChordsPro PRIVATE Source/Plugin.cpp)
+target_compile_definitions(UrbanChordsPro PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
+if(MSVC)
+  target_compile_options(UrbanChordsPro PUBLIC /utf-8)
+endif()
+target_link_libraries(UrbanChordsPro PRIVATE juce::juce_audio_utils PUBLIC juce::juce_recommended_config_flags)
